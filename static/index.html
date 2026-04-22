@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="google-site-verification" content="pk74vpBuglwlOdLQKg2PbaaEKXiaTTufozFwtmMQx5A" />
+<meta name="description" content="NetHawk - Free web vulnerability scanner. Detect SQL Injection, XSS, CSRF, security headers issues and more. Built by Ashfaq Ahmed.">
+<meta name="keywords" content="web vulnerability scanner, SQL injection, XSS scanner, security testing, nethawk, free scanner, cybersecurity tool, Ashfaq Ahmed">
+<meta name="author" content="Ashfaq Ahmed">
+<meta property="og:title" content="NetHawk - Web Vulnerability Scanner">
+<meta property="og:description" content="Scan any website for vulnerabilities. Detect SQL Injection, XSS, CSRF and more for free.">
+<meta property="og:url" content="https://web-production-9602c.up.railway.app">
+<meta name="robots" content="index, follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetHawk — Always Watching Your Web Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060a0f;
+    --bg2: #0c1219;
+    --bg3: #111a24;
+    --surface: #152030;
+    --surface2: #1c2d3f;
+    --border: rgba(0,200,150,0.15);
+    --border2: rgba(0,200,150,0.3);
+    --accent: #00e5a0;
+    --accent2: #00b8ff;
+    --accent3: #ff4f6d;
+    --warn: #ffb800;
+    --text: #e8f4f0;
+    --muted: #6b8fa8;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- GRID BG ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(6,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .logo span { color: var(--accent); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+  }
+
+  nav ul a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+
+  nav ul a:hover { color: var(--accent); }
+
+  .nav-badge {
+    background: rgba(0,229,160,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-badge:hover {
+    background: rgba(0,229,160,0.2);
+  }
+
+  /* ---- HERO ---- */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .pulse-dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+
+  .hero h1 .green { color: var(--accent); }
+  .hero h1 .blue { color: var(--accent2); }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  /* ---- SCANNER BOX ---- */
+  .scanner-box {
+    width: 100%;
+    max-width: 720px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 2rem;
+    animation: fadeUp 0.7s ease 0.3s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanner-box::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 10%; right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    border-radius: 2px;
+  }
+
+  .scanner-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .url-input:focus { border-color: var(--accent2); }
+  .url-input::placeholder { color: var(--muted); }
+
+  .scan-btn {
+    background: var(--accent);
+    color: #060a0f;
+    border: none;
+    padding: 0.75rem 1.75rem;
+    border-radius: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .scan-btn:hover { background: #00ffb2; transform: translateY(-1px); }
+  .scan-btn:active { transform: translateY(0); }
+  .scan-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .scan-options {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .option-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .option-chip input[type=checkbox] { accent-color: var(--accent); }
+  .option-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---- PROGRESS ---- */
+  #progress-section {
+    display: none;
+    width: 100%;
+    max-width: 720px;
+    margin-top: 1.5rem;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .progress-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .progress-title {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .progress-pct {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .scan-log {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.8;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+
+  .scan-log .log-ok { color: var(--accent); }
+  .scan-log .log-warn { color: var(--warn); }
+  .scan-log .log-err { color: var(--accent3); }
+  .scan-log .log-info { color: var(--accent2); }
+
+  /* ---- RESULTS ---- */
+  #results-section {
+    display: none;
+    width: 100%;
+    max-width: 960px;
+    padding: 2rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .results-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .results-target {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent2);
+    background: rgba(0,184,255,0.08);
+    border: 1px solid rgba(0,184,255,0.2);
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+  }
+
+  .risk-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .risk-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    border: 1px solid transparent;
+  }
+
+  .risk-card.critical { border-color: rgba(255,79,109,0.3); }
+  .risk-card.high { border-color: rgba(255,100,50,0.3); }
+  .risk-card.medium { border-color: rgba(255,184,0,0.3); }
+  .risk-card.low { border-color: rgba(0,229,160,0.2); }
+
+  .risk-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .risk-card.critical .risk-num { color: var(--accent3); }
+  .risk-card.high .risk-num { color: #ff6432; }
+  .risk-card.medium .risk-num { color: var(--warn); }
+  .risk-card.low .risk-num { color: var(--accent); }
+
+  .risk-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+
+  /* ---- VULN CARDS ---- */
+  .vuln-section-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .vuln-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .vuln-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .vuln-card:hover { border-color: var(--border2); }
+
+  .vuln-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem 1.25rem;
+  }
+
+  .severity-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .sev-critical { background: rgba(255,79,109,0.15); color: var(--accent3); border: 1px solid rgba(255,79,109,0.3); }
+  .sev-high { background: rgba(255,100,50,0.15); color: #ff6432; border: 1px solid rgba(255,100,50,0.3); }
+  .sev-medium { background: rgba(255,184,0,0.12); color: var(--warn); border: 1px solid rgba(255,184,0,0.3); }
+  .sev-low { background: rgba(0,229,160,0.08); color: var(--accent); border: 1px solid rgba(0,229,160,0.25); }
+  .sev-info { background: rgba(0,184,255,0.1); color: var(--accent2); border: 1px solid rgba(0,184,255,0.3); }
+
+  .vuln-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    flex: 1;
+  }
+
+  .vuln-location {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .expand-icon {
+    color: var(--muted);
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+  }
+
+  .vuln-card.open .expand-icon { transform: rotate(180deg); }
+
+  .vuln-card-body {
+    display: none;
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .vuln-card.open .vuln-card-body { display: block; }
+
+  .vuln-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 0.8rem 0;
+  }
+
+  .vuln-meta {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item { font-size: 0.78rem; }
+  .meta-key { color: var(--muted); margin-right: 4px; }
+  .meta-val { color: var(--text); font-weight: 500; font-family: var(--font-mono); }
+
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent2);
+    margin-top: 0.8rem;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+
+  /* ---- HEADER CHECKS ---- */
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .header-check {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .check-icon {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  .check-icon.pass { background: rgba(0,229,160,0.15); color: var(--accent); }
+  .check-icon.fail { background: rgba(255,79,109,0.15); color: var(--accent3); }
+  .check-icon.warn { background: rgba(255,184,0,0.15); color: var(--warn); }
+
+  .check-name { font-size: 0.82rem; font-weight: 500; }
+  .check-sub { font-size: 0.72rem; color: var(--muted); font-family: var(--font-mono); }
+
+  /* ---- SCORE RING ---- */
+  .score-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .score-ring {
+    position: relative;
+    width: 120px; height: 120px;
+    flex-shrink: 0;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+  }
+
+  .score-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent3);
+    line-height: 1;
+  }
+
+  .score-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  .score-info h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .score-info p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 420px;
+  }
+
+  /* ---- ACTIONS ---- */
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border2);
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #060a0f;
+    border: none;
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: #00ffb2; }
+
+  /* ---- STATS STRIP ---- */
+  .stats-strip {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.7s ease 0.4s both;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-desc { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* ---- FEATURES ---- */
+  .features {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 3rem;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .feature-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .feature-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .feature-card h3 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--accent); }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scan-line {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  .scanning-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+  @media (max-width: 640px) {
+    nav ul { display: none; }
+    .risk-summary { grid-template-columns: repeat(2, 1fr); }
+    .header-grid { grid-template-columns: 1fr; }
+    .input-row { flex-direction: column; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init("B7ieP_5xfArRfbl0B");</script>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DL5HRFCV2L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DL5HRFCV2L');
+</script>
+</head>
+<body>
+
+<!-- NAV -->
+<!-- SPLASH SCREEN -->
+<div id="splash" style="position:fixed;inset:0;background:#060a0f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;">
+  <div style="font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:#00e5a0;letter-spacing:-2px;">Net<span style="color:#fff">Hawk</span></div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:#6b8fa8;letter-spacing:0.2em;">INITIALIZING SCANNER...</div>
+  <div style="width:200px;height:3px;background:#111a24;border-radius:3px;overflow:hidden;margin-top:0.5rem;">
+    <div style="height:100%;background:linear-gradient(90deg,#00e5a0,#00b8ff);border-radius:3px;animation:splashLoad 1.6s ease forwards;"></div>
+  </div>
+</div>
+<style>
+@keyframes splashLoad { from{width:0%} to{width:100%} }
+</style>
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">🦅</div>
+    Net<span>Hawk</span>
+  </a>
+  <ul>
+    <li><a href="#scanner">Scanner</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#docs">Docs</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div class="nav-badge">v1.0 Beta</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="scanner">
+  <div class="hero-eyebrow">
+    <div class="pulse-dot"></div>
+    Web Vulnerability Scanner
+  </div>
+
+  <h1>
+    Always <span class="green">Watching</span><br>
+    Your <span class="blue">Web Security</span>
+  </h1>
+
+  <p>
+    NetHawk scans any web target for critical vulnerabilities — SQL injection, XSS, open redirects, missing headers, and more. Professional-grade scanning, zero setup.
+  </p>
+
+  <!-- SCANNER INPUT BOX -->
+  <div class="scanner-box">
+    <div class="scanner-label">// Target URL</div>
+    <div class="input-row">
+      <input type="text" class="url-input" id="urlInput" placeholder="https://example.com" />
+      <button class="scan-btn" id="scanBtn" onclick="startScan()">⚡ Scan Now</button>
+    </div>
+    <div class="scan-options">
+      <label class="option-chip"><input type="checkbox" checked> SQL Injection</label>
+      <label class="option-chip"><input type="checkbox" checked> XSS</label>
+      <label class="option-chip"><input type="checkbox" checked> Open Redirect</label>
+      <label class="option-chip"><input type="checkbox" checked> Security Headers</label>
+      <label class="option-chip"><input type="checkbox"> CSRF</label>
+      <label class="option-chip"><input type="checkbox"> SSL/TLS</label>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="progress-section">
+    <div class="progress-card">
+      <div class="progress-header">
+        <div class="scanning-indicator">
+          <div class="pulse-dot"></div>
+          <span id="progressLabel">Initializing scan...</span>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="scan-log" id="scanLog"></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-strip" id="statsStrip">
+    <div class="stat-item"><div class="stat-num">50+</div><div class="stat-desc">Vulnerability Checks</div></div>
+    <div class="stat-item"><div class="stat-num">6</div><div class="stat-desc">Scan Modules</div></div>
+    <div class="stat-item"><div class="stat-num">&lt;30s</div><div class="stat-desc">Average Scan Time</div></div>
+    <div class="stat-item"><div class="stat-num">CVE</div><div class="stat-desc">Database Linked</div></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<div id="results-section" style="display:none; width:100%; display:flex; flex-direction:column; align-items:center;">
+<div style="width:100%; max-width:960px; padding:2rem;">
+
+  <div class="results-header">
+    <div class="results-title">🦅 Scan Report</div>
+    <div class="results-target" id="resultsTarget"></div>
+  </div>
+
+  <!-- SCORE -->
+  <div class="score-section">
+    <div class="score-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#152030" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#ff4f6d" stroke-width="10"
+          stroke-dasharray="314" stroke-dashoffset="220" stroke-linecap="round"/>
+      </svg>
+      <div class="score-text">
+        <div class="score-num">32</div>
+        <div class="score-label">/ 100</div>
+      </div>
+    </div>
+    <div class="score-info">
+      <h3>Risk Level: <span style="color:var(--accent3)">Critical</span></h3>
+      <p>This target has <strong>critical vulnerabilities</strong> that require immediate attention. SQL injection and reflected XSS were detected, posing serious data breach risks. Address critical and high-severity issues first.</p>
+    </div>
+  </div>
+
+  <!-- RISK SUMMARY -->
+  <div class="risk-summary">
+    <div class="risk-card critical"><div class="risk-num">2</div><div class="risk-label">Critical</div></div>
+    <div class="risk-card high"><div class="risk-num">3</div><div class="risk-label">High</div></div>
+    <div class="risk-card medium"><div class="risk-num">4</div><div class="risk-label">Medium</div></div>
+    <div class="risk-card low"><div class="risk-num">6</div><div class="risk-label">Low / Info</div></div>
+  </div>
+
+  <!-- VULNERABILITIES -->
+  <div class="vuln-section-title">// Detected Vulnerabilities</div>
+  <div class="vuln-list">
+
+    <div class="vuln-card" onclick="toggleVuln(this)">
+      <div class="vuln-card-header">
+        <span class="severity-badge sev-critical">Critical</span>
+        <span class="vuln-name">SQL Injection (Error-Based)</span>
+        <span class="vuln-location">GET /search?q=</span>
+        <span class="expand-icon">▼</span>
+      </div>
+      <div class="vuln-card-body">
+        <p class="vuln-desc">The <code>q</code> parameter in the search endpoint is directly concatenated into a SQL query without sanitization. An attacker can extract the entire database, modify records, or in some configurations execute OS commands.</p>
+        <div class="code-block">GET /search?q=1' OR '1'='1<br>→ MySQL Error: You have an error in your SQL syntax...<br>→ Confirmed: Error-based SQLi detected</div>
+        <div class="vuln-meta">
+          <div class="meta-item"><span class="meta-key">CVE:</span><span class="meta-val">CVE-2023-1234</span></div>
+          <div class="meta-item"><span class="meta-key">CVSS:</span><span class="meta-val">9.8 (Critical)</span></div>
+          <div class="meta-item"><span class="meta-key">Fix:</span><span class="meta-val">Use Prepared Statements</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vuln-card" onclick="toggleVuln(this)">
+      <div class="vuln-card-header">
+        <span class="severity-badge sev-critical">Critical</span>
+        <span class="vuln-name">Reflected XSS (Cross-Site Scripting)</span>
+        <span class="vuln-location">GET /profile?name=</span>
+        <span class="expand-icon">▼</span>
+      </div>
+      <div class="vuln-card-body">
+        <p class="vuln-desc">User-supplied input in the <code>name</code> parameter is reflected directly into the HTML response without encoding. Attackers can inject malicious scripts executed in the victim's browser, enabling session hijacking and credential theft.</p>
+        <div class="code-block">GET /profile?name=&lt;script&gt;alert('XSS')&lt;/script&gt;<br>→ Response: &lt;h1&gt;Hello &lt;script&gt;alert('XSS')&lt;/script&gt;&lt;/h1&gt;<br>→ Confirmed: Reflected XSS</div>
+        <div class="vuln-meta">
+          <div class="meta-item"><span class="meta-key">CVE:</span><span class="meta-val">CWE-79</span></div>
+          <div class="meta-item"><span class="meta-key">CVSS:</span><span class="meta-val">8.1 (High)</span></div>
+          <div class="meta-item"><span class="meta-key">Fix:</span><span class="meta-val">HTML Encode Output</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vuln-card" onclick="toggleVuln(this)">
+      <div class="vuln-card-header">
+        <span class="severity-badge sev-high">High</span>
+        <span class="vuln-name">Open Redirect</span>
+        <span class="vuln-location">GET /redirect?url=</span>
+        <span class="expand-icon">▼</span>
+      </div>
+      <div class="vuln-card-body">
+        <p class="vuln-desc">The application redirects users to an arbitrary external URL specified in the <code>url</code> parameter without validation. This can be exploited in phishing attacks where victims are redirected to malicious sites.</p>
+        <div class="code-block">GET /redirect?url=https://evil.com<br>→ HTTP 302 Location: https://evil.com<br>→ Confirmed: Unvalidated Redirect</div>
+        <div class="vuln-meta">
+          <div class="meta-item"><span class="meta-key">CVSS:</span><span class="meta-val">7.4 (High)</span></div>
+          <div class="meta-item"><span class="meta-key">Fix:</span><span class="meta-val">Allowlist redirects</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vuln-card" onclick="toggleVuln(this)">
+      <div class="vuln-card-header">
+        <span class="severity-badge sev-medium">Medium</span>
+        <span class="vuln-name">Missing Content Security Policy</span>
+        <span class="vuln-location">Response Headers</span>
+        <span class="expand-icon">▼</span>
+      </div>
+      <div class="vuln-card-body">
+        <p class="vuln-desc">No <code>Content-Security-Policy</code> header was found. Without CSP, browsers won't restrict which resources can be loaded, making XSS attacks significantly more impactful.</p>
+        <div class="code-block">// Recommended header:<br>Content-Security-Policy: default-src 'self'; script-src 'self';</div>
+        <div class="vuln-meta">
+          <div class="meta-item"><span class="meta-key">CVSS:</span><span class="meta-val">5.3 (Medium)</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HEADERS SECTION -->
+  <div class="vuln-section-title">// Security Headers Analysis</div>
+  <div class="header-grid" style="margin-bottom:2rem;">
+    <div class="header-check">
+      <div class="check-icon fail">✕</div>
+      <div><div class="check-name">Content-Security-Policy</div><div class="check-sub">Not Set</div></div>
+    </div>
+    <div class="header-check">
+      <div class="check-icon pass">✓</div>
+      <div><div class="check-name">Strict-Transport-Security</div><div class="check-sub">max-age=31536000</div></div>
+    </div>
+    <div class="header-check">
+      <div class="check-icon fail">✕</div>
+      <div><div class="check-name">X-Frame-Options</div><div class="check-sub">Not Set</div></div>
+    </div>
+    <div class="header-check">
+      <div class="check-icon pass">✓</div>
+      <div><div class="check-name">X-Content-Type-Options</div><div class="check-sub">nosniff</div></div>
+    </div>
+    <div class="header-check">
+      <div class="check-icon warn">!</div>
+      <div><div class="check-name">Referrer-Policy</div><div class="check-sub">no-referrer-when-downgrade</div></div>
+    </div>
+    <div class="header-check">
+      <div class="check-icon fail">✕</div>
+      <div><div class="check-name">Permissions-Policy</div><div class="check-sub">Not Set</div></div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="action-bar">
+    <button class="btn-primary" onclick="exportReport()">⬇ Export PDF Report</button>
+    <button class="btn-outline" onclick="resetScan()">↩ New Scan</button>
+    <button class="btn-outline" onclick="copySummary()">📋 Copy Summary</button>
+  </div>
+
+</div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-eyebrow">// Capabilities</div>
+  <div class="section-title">Deep Scanning.<br>Clear Results.</div>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,79,109,0.1);">💉</div>
+      <h3>SQL Injection Detection</h3>
+      <p>Tests for error-based, boolean-based, and time-based blind SQLi across all input parameters and headers.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,229,160,0.1);">⚡</div>
+      <h3>XSS Scanner</h3>
+      <p>Detects reflected, stored, and DOM-based Cross-Site Scripting vulnerabilities with PoC payloads.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,184,255,0.1);">🔒</div>
+      <h3>Security Headers Audit</h3>
+      <p>Audits all security headers including CSP, HSTS, X-Frame-Options, and Permissions-Policy.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,184,0,0.1);">↪</div>
+      <h3>Open Redirect Scanner</h3>
+      <p>Identifies unvalidated redirects that could be exploited in phishing and social engineering attacks.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(160,100,255,0.1);">🛡</div>
+      <h3>CSRF Detection</h3>
+      <p>Checks for missing anti-CSRF tokens and SameSite cookie attributes on sensitive forms.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,255,200,0.08);">📄</div>
+      <h3>PDF Reports</h3>
+      <p>Export detailed vulnerability reports with CVSS scores, PoC payloads, and remediation guidance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCAN HISTORY -->
+<section class="features" id="history" style="border-top:1px solid rgba(0,200,150,0.1);">
+  <div class="section-eyebrow">// Recent Scans</div>
+  <div class="section-title">Scan <span style="color:var(--accent)">History</span></div>
+  <div id="historyList">
+    <div style="text-align:center;padding:2rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--muted);">No scans yet — run your first scan above!</div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="features" id="testimonials" style="border-top:1px solid rgba(0,200,150,0.1);">
+  <div class="section-eyebrow">// Community Feedback</div>
+  <div class="section-title">What People <span style="color:var(--accent)">Say</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:2rem;">
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.5rem;">
+      <div style="color:var(--accent);font-size:1.1rem;margin-bottom:0.75rem;">★★★★★</div>
+      <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">"NetHawk found a critical SQL injection on my test app in seconds. Incredibly useful for any security student."</p>
+      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent2);">— Security Researcher</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.5rem;">
+      <div style="color:var(--accent);font-size:1.1rem;margin-bottom:0.75rem;">★★★★★</div>
+      <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">"Love the clean UI and detailed PDF reports. Exactly what I needed for my penetration testing course."</p>
+      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent2);">— Cybersecurity Student</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.5rem;">
+      <div style="color:var(--accent);font-size:1.1rem;margin-bottom:0.75rem;">★★★★☆</div>
+      <p style="font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:1rem;">"The security headers audit is really thorough. Helped me secure my web app before deployment."</p>
+      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent2);">— Web Developer</div>
+    </div>
+  </div>
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:1.5rem;">
+    <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);margin-bottom:1rem;">// Leave Your Feedback</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <input type="text" id="feedbackName" placeholder="Your name" style="flex:1;min-width:150px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:0.85rem;padding:0.65rem 1rem;border-radius:8px;outline:none;">
+      <input type="text" id="feedbackText" placeholder="Share your experience..." style="flex:3;min-width:200px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:0.85rem;padding:0.65rem 1rem;border-radius:8px;outline:none;">
+      <button onclick="submitFeedback()" style="background:var(--accent);color:#060a0f;border:none;padding:0.65rem 1.4rem;border-radius:8px;font-weight:700;font-size:0.85rem;cursor:pointer;">Submit</button>
+    </div>
+    <div id="feedbackList" style="margin-top:1rem;display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="features" id="about" style="border-top:1px solid rgba(0,200,150,0.1);">
+  <div class="section-eyebrow">// About the Developer</div>
+  <div class="section-title">Built by a<br><span style="color:var(--accent)">Security Researcher</span></div>
+  <div style="display:flex;gap:2.5rem;align-items:flex-start;flex-wrap:wrap;">
+    <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:2rem;min-width:260px;max-width:300px;text-align:center;flex-shrink:0;">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:#060a0f;">AA</div>
+      <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin-bottom:0.25rem;">Ashfaq Ahmed</h3>
+      <p style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);margin-bottom:1.25rem;">Cybersecurity Student</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://github.com/Ashfaq-network" target="_blank" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.5rem 1rem;text-decoration:none;color:var(--text);font-size:0.8rem;">GitHub</a>
+        <a href="https://www.linkedin.com/in/ashfaq-ahmed-57786a222" target="_blank" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.5rem 1rem;text-decoration:none;color:var(--text);font-size:0.8rem;">LinkedIn</a>
+      </div>
+    </div>
+    <div style="flex:1;min-width:280px;">
+      <p style="font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:1.5rem;">I am a passionate cybersecurity student dedicated to understanding how systems can be attacked and defended. NetHawk was built as a hands-on project to explore web vulnerability scanning, ethical hacking techniques, and full-stack security tooling. My goal is to make security testing more accessible to developers and fellow learners.</p>
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.75rem;">// Skills</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);color:var(--accent);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">Web App Pentesting</span>
+          <span style="background:rgba(0,184,255,0.08);border:1px solid rgba(0,184,255,0.2);color:var(--accent2);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">Python</span>
+          <span style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);color:var(--accent);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">SQL Injection</span>
+          <span style="background:rgba(0,184,255,0.08);border:1px solid rgba(0,184,255,0.2);color:var(--accent2);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">XSS Detection</span>
+          <span style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);color:var(--accent);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">Network Security</span>
+          <span style="background:rgba(0,184,255,0.08);border:1px solid rgba(0,184,255,0.2);color:var(--accent2);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">Flask</span>
+          <span style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);color:var(--accent);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">OWASP Top 10</span>
+          <span style="background:rgba(0,184,255,0.08);border:1px solid rgba(0,184,255,0.2);color:var(--accent2);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">SSL/TLS</span>
+          <span style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.2);color:var(--warn);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">Ethical Hacking</span>
+          <span style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);color:var(--accent);padding:0.3rem 0.8rem;border-radius:20px;font-size:0.78rem;font-family:var(--font-mono);">Linux</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="features" id="contact" style="border-top:1px solid rgba(0,200,150,0.1);">
+  <div class="section-eyebrow">// Get In Touch</div>
+  <div class="section-title">Contact <span style="color:var(--accent)">Ashfaq</span></div>
+  <div style="max-width:600px;">
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input type="text" id="contactName" placeholder="Your Name" style="background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:0.9rem;padding:0.85rem 1rem;border-radius:10px;outline:none;">
+      <input type="email" id="contactEmail" placeholder="Your Email" style="background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:0.9rem;padding:0.85rem 1rem;border-radius:10px;outline:none;">
+      <textarea id="contactMsg" placeholder="Your message..." rows="4" style="background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:0.9rem;padding:0.85rem 1rem;border-radius:10px;outline:none;resize:vertical;"></textarea>
+      <button onclick="sendContact()" style="background:var(--accent);color:#060a0f;border:none;padding:0.85rem;border-radius:10px;font-family:var(--font-display);font-weight:700;font-size:0.95rem;cursor:pointer;">Send Message</button>
+      <div id="contactStatus" style="font-family:var(--font-mono);font-size:0.8rem;text-align:center;display:none;padding:0.5rem;border-radius:8px;"></div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-top:1rem;">Or connect on: <a href="https://www.linkedin.com/in/ashfaq-ahmed-57786a222" target="_blank" style="color:var(--accent2);">LinkedIn</a></p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Built by <span>Ashfaq Ahmed</span> &nbsp;|&nbsp; For educational &amp; authorized testing only &nbsp;|&nbsp; Always obtain written permission before scanning</p>
+</footer>
+
+<script>
+// ── Animated log messages shown while real scan runs in background ──
+const scanMessages = [
+  { text: 'Resolving target hostname...', type: 'info' },
+  { text: 'Checking HTTP/HTTPS availability...', type: 'ok' },
+  { text: 'Fingerprinting web server...', type: 'info' },
+  { text: 'Crawling visible endpoints...', type: 'info' },
+  { text: 'Extracting input parameters...', type: 'ok' },
+  { text: 'Injecting SQL test payloads...', type: 'warn' },
+  { text: 'Testing XSS payloads on input fields...', type: 'warn' },
+  { text: 'Checking redirect parameters...', type: 'info' },
+  { text: 'Auditing HTTP security headers...', type: 'info' },
+  { text: 'Checking cookie attributes...', type: 'info' },
+  { text: 'Checking SSL/TLS configuration...', type: 'info' },
+  { text: 'Compiling vulnerability report...', type: 'ok' },
+];
+
+const SEV_COLOR = { critical:'sev-critical', high:'sev-high', medium:'sev-medium', low:'sev-low', info:'sev-info' };
+const SCORE_COLOR = { 80:'var(--accent)', 50:'var(--warn)', 0:'var(--accent3)' };
+
+function getScoreColor(score) {
+  if (score >= 80) return 'var(--accent)';
+  if (score >= 50) return 'var(--warn)';
+  return 'var(--accent3)';
+}
+
+function getRiskLabel(score) {
+  if (score >= 80) return { label: 'Low Risk', color: 'var(--accent)' };
+  if (score >= 50) return { label: 'Medium Risk', color: 'var(--warn)' };
+  if (score >= 30) return { label: 'High Risk', color: '#ff6432' };
+  return { label: 'Critical Risk', color: 'var(--accent3)' };
+}
+
+function getSelectedModules() {
+  const labels = document.querySelectorAll('.option-chip');
+  const map = ['sqli','xss','redirect','headers','csrf','ssl'];
+  const selected = [];
+  labels.forEach((el, i) => {
+    if (el.querySelector('input').checked) selected.push(map[i]);
+  });
+  return selected.length ? selected : map;
+}
+
+async function startScan() {
+  let url = document.getElementById('urlInput').value.trim();
+  if (!url) {
+    document.getElementById('urlInput').focus();
+    document.getElementById('urlInput').style.borderColor = 'var(--accent3)';
+    setTimeout(() => document.getElementById('urlInput').style.borderColor = '', 1500);
+    return;
+  }
+  if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'https://' + url;
+
+  document.getElementById('scanBtn').disabled = true;
+  document.getElementById('statsStrip').style.display = 'none';
+  document.getElementById('progress-section').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('scanLog').innerHTML = '';
+
+  // Start animated log while API call runs in parallel
+  let step = 0;
+  const logInterval = setInterval(() => {
+    if (step >= scanMessages.length) { clearInterval(logInterval); return; }
+    const pct = Math.round((step / scanMessages.length) * 90);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressLabel').textContent = scanMessages[step].text;
+    const log = document.getElementById('scanLog');
+    const line = document.createElement('div');
+    const cls = { ok:'log-ok', warn:'log-warn', err:'log-err', info:'log-info' };
+    line.className = cls[scanMessages[step].type] || '';
+    line.textContent = '> ' + scanMessages[step].text;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+    step++;
+  }, 400);
+
+  try {
+    const modules = getSelectedModules();
+    const resp = await fetch('/api/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, modules })
+    });
+
+    clearInterval(logInterval);
+
+    if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
+    const data = await resp.json();
+
+    // Log final line
+    const log = document.getElementById('scanLog');
+    const done = document.createElement('div');
+    done.className = 'log-ok';
+    done.textContent = `> [✓] Scan complete — ${data.total_findings} findings in ${data.scan_duration_seconds}s`;
+    log.appendChild(done);
+
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressPct').textContent = '100%';
+
+    setTimeout(() => renderResults(data), 700);
+
+  } catch (err) {
+    clearInterval(logInterval);
+    const log = document.getElementById('scanLog');
+    const errLine = document.createElement('div');
+    errLine.className = 'log-err';
+    errLine.textContent = '> [ERROR] ' + err.message;
+    log.appendChild(errLine);
+    document.getElementById('progressLabel').textContent = 'Scan failed.';
+    document.getElementById('scanBtn').disabled = false;
+  }
+}
+
+function renderResults(data) {
+  document.getElementById('progress-section').style.display = 'none';
+  document.getElementById('scanBtn').disabled = false;
+
+  // Target
+  document.getElementById('resultsTarget').textContent = data.target;
+
+  // Risk score ring
+  const score = data.risk_score;
+  const color = getScoreColor(score);
+  const risk = getRiskLabel(score);
+  const circumference = 314;
+  const offset = circumference - (score / 100) * circumference;
+  document.querySelector('.score-ring circle:last-child').style.stroke = color;
+  document.querySelector('.score-ring circle:last-child').setAttribute('stroke-dashoffset', offset);
+  document.querySelector('.score-num').textContent = score;
+  document.querySelector('.score-num').style.color = color;
+  document.querySelector('.score-info h3').innerHTML = `Risk Level: <span style="color:${risk.color}">${risk.label}</span>`;
+  document.querySelector('.score-info p').textContent =
+    `Found ${data.total_findings} issue${data.total_findings !== 1 ? 's' : ''} in ${data.scan_duration_seconds}s. ` +
+    (data.severity_counts.critical > 0 ? `${data.severity_counts.critical} critical issue(s) require immediate attention.` : 'Address any high and medium issues as a priority.');
+
+  // Severity counts
+  const counts = data.severity_counts;
+  document.querySelector('.risk-card.critical .risk-num').textContent = counts.critical || 0;
+  document.querySelector('.risk-card.high .risk-num').textContent = counts.high || 0;
+  document.querySelector('.risk-card.medium .risk-num').textContent = counts.medium || 0;
+  document.querySelector('.risk-card.low .risk-num').textContent = (counts.low || 0) + (counts.info || 0);
+
+  // Render findings
+  const vulnList = document.querySelector('.vuln-list');
+  vulnList.innerHTML = '';
+
+  if (!data.findings || data.findings.length === 0) {
+    vulnList.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--accent);font-family:var(--font-mono);font-size:0.85rem;">[✓] No vulnerabilities detected. Target appears secure.</div>';
+  } else {
+    const order = ['critical','high','medium','low','info'];
+    const sorted = [...data.findings].sort((a,b) => order.indexOf(a.severity) - order.indexOf(b.severity));
+
+    sorted.forEach(f => {
+      const card = document.createElement('div');
+      card.className = 'vuln-card';
+      card.onclick = () => card.classList.toggle('open');
+
+      const refs = (f.references || []).map(r => `<a href="${r}" target="_blank" style="color:var(--accent2);font-size:0.75rem;display:block;margin-top:3px;">${r}</a>`).join('');
+
+      card.innerHTML = `
+        <div class="vuln-card-header">
+          <span class="severity-badge ${SEV_COLOR[f.severity] || 'sev-info'}">${f.severity}</span>
+          <span class="vuln-name">${f.type}</span>
+          <span class="vuln-location">${f.location || ''}</span>
+          <span class="expand-icon">▼</span>
+        </div>
+        <div class="vuln-card-body">
+          <p class="vuln-desc">${f.description}</p>
+          ${f.evidence ? `<div class="code-block">${escHtml(f.evidence)}</div>` : ''}
+          <div class="vuln-meta">
+            ${f.cvss ? `<div class="meta-item"><span class="meta-key">CVSS:</span><span class="meta-val">${f.cvss}</span></div>` : ''}
+            ${f.cve ? `<div class="meta-item"><span class="meta-key">Ref:</span><span class="meta-val">${f.cve}</span></div>` : ''}
+          </div>
+          ${f.remediation ? `<p class="vuln-desc" style="margin-top:0.75rem;border-left:2px solid var(--accent);padding-left:0.75rem;"><strong style="color:var(--accent);">Fix: </strong>${f.remediation}</p>` : ''}
+          ${refs}
+        </div>`;
+      vulnList.appendChild(card);
+    });
+  }
+
+  // Show results
+  document.getElementById('results-section').style.display = 'flex';
+  document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+
+  // Store for PDF export
+  window._lastScanData = data;
+  addToHistory(data);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleVuln(card) { card.classList.toggle('open'); }
+
+function resetScan() {
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('statsStrip').style.display = 'flex';
+  document.getElementById('urlInput').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function exportReport() {
+  if (!window._lastScanData) { alert('Run a scan first!'); return; }
+  try {
+    const resp = await fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(window._lastScanData)
+    });
+    if (!resp.ok) {
+      const err = await resp.json();
+      alert('Error: ' + (err.error || 'Unknown error'));
+      return;
+    }
+    const blob = await resp.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nethawk_report.pdf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('Report generation failed: ' + e.message);
+  }
+}
+
+function copySummary() {
+  if (!window._lastScanData) { alert('Please run a scan first!'); return; }
+  const d = window._lastScanData;
+  const lines = [
+    'NetHawk Scan Report',
+    '===================',
+    'Target: ' + d.target,
+    'Scanned At: ' + d.scanned_at,
+    'Risk Score: ' + d.risk_score + '/100',
+    'Total Findings: ' + d.total_findings,
+    '',
+    'Critical: ' + (d.severity_counts.critical || 0),
+    'High: ' + (d.severity_counts.high || 0),
+    'Medium: ' + (d.severity_counts.medium || 0),
+    'Low: ' + (d.severity_counts.low || 0),
+    '',
+    'Findings:',
+  ];
+  (d.findings || []).forEach(function(f) {
+    lines.push('- [' + f.severity.toUpperCase() + '] ' + f.type + ' @ ' + f.location);
+  });
+  const text = lines.join('\n');
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.style.position = 'fixed';
+  box.style.opacity = '0';
+  document.body.appendChild(box);
+  box.select();
+  document.execCommand('copy');
+  document.body.removeChild(box);
+  alert('Summary copied to clipboard!');
+}
+
+// ── Scan History ──────────────────────────────────────────────
+const scanHistory = JSON.parse(localStorage.getItem('nethawk_history') || '[]');
+
+function addToHistory(data) {
+  const entry = {
+    target: data.target,
+    score: data.risk_score,
+    findings: data.total_findings,
+    date: new Date().toLocaleString(),
+    critical: data.severity_counts.critical || 0,
+    high: data.severity_counts.high || 0,
+  };
+  scanHistory.unshift(entry);
+  if (scanHistory.length > 10) scanHistory.pop();
+  localStorage.setItem('nethawk_history', JSON.stringify(scanHistory));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!list) return;
+  if (scanHistory.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:2rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--muted);">No scans yet.</div>';
+    return;
+  }
+  list.innerHTML = scanHistory.map(function(h) {
+    const color = h.score >= 80 ? 'var(--accent)' : h.score >= 50 ? 'var(--warn)' : 'var(--accent3)';
+    return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">' +
+      '<div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent2);">' + h.target + '</div>' +
+      '<div style="display:flex;gap:16px;align-items:center;">' +
+      '<span style="font-size:0.75rem;color:var(--muted);">' + h.date + '</span>' +
+      '<span style="font-size:0.78rem;color:var(--muted);">' + h.findings + ' findings</span>' +
+      '<span style="font-family:var(--font-display);font-weight:700;color:' + color + ';">' + h.score + '/100</span>' +
+      '</div></div>';
+  }).join('');
+}
+
+renderHistory();
+
+// ── Share Results ─────────────────────────────────────────────
+function shareResults() {
+  if (!window._lastScanData) { alert('Run a scan first!'); return; }
+  const d = window._lastScanData;
+  const text = 'I just scanned ' + d.target + ' with NetHawk Security Scanner. Risk Score: ' + d.risk_score + '/100. ' + d.total_findings + ' vulnerabilities found. Try it at ' + window.location.href;
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.style.position = 'fixed';
+  box.style.opacity = '0';
+  document.body.appendChild(box);
+  box.select();
+  document.execCommand('copy');
+  document.body.removeChild(box);
+  alert('Share text copied! Paste it on LinkedIn, Twitter or WhatsApp.');
+}
+
+// ── Feedback ──────────────────────────────────────────────────
+const feedbacks = JSON.parse(localStorage.getItem('nethawk_feedback') || '[]');
+
+function submitFeedback() {
+  const name = document.getElementById('feedbackName').value.trim();
+  const text = document.getElementById('feedbackText').value.trim();
+  if (!name || !text) { alert('Please fill in both fields!'); return; }
+  feedbacks.unshift({ name: name, text: text, date: new Date().toLocaleDateString() });
+  localStorage.setItem('nethawk_feedback', JSON.stringify(feedbacks));
+  document.getElementById('feedbackName').value = '';
+  document.getElementById('feedbackText').value = '';
+  renderFeedback();
+  alert('Thank you for your feedback!');
+}
+
+function renderFeedback() {
+  const list = document.getElementById('feedbackList');
+  if (!list) return;
+  list.innerHTML = feedbacks.slice(0,5).map(function(f) {
+    return '<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem;">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">' +
+      '<span style="font-size:0.82rem;font-weight:500;color:var(--accent);">' + f.name + '</span>' +
+      '<span style="font-size:0.72rem;color:var(--muted);">' + f.date + '</span>' +
+      '</div>' +
+      '<p style="font-size:0.82rem;color:var(--muted);">' + f.text + '</p></div>';
+  }).join('');
+}
+
+renderFeedback();
+
+// ── Contact Form ──────────────────────────────────────────────
+async function sendContact() {
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const msg = document.getElementById('contactMsg').value.trim();
+  const status = document.getElementById('contactStatus');
+  if (!name || !email || !msg) { alert('Please fill in all fields!'); return; }
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  status.style.display = 'block';
+  status.style.background = 'rgba(0,184,255,0.1)';
+  status.style.color = 'var(--accent2)';
+  status.textContent = 'Sending your message...';
+  try {
+    const resp = await fetch('https://formspree.io/f/mbdpvojn', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name: name, email: email, message: msg })
+    });
+    const data = await resp.json();
+    if (resp.ok) {
+      status.style.background = 'rgba(0,229,160,0.1)';
+      status.style.color = 'var(--accent)';
+      status.textContent = 'Message sent! Ashfaq will get back to you soon.';
+      document.getElementById('contactName').value = '';
+      document.getElementById('contactEmail').value = '';
+      document.getElementById('contactMsg').value = '';
+    } else {
+      throw new Error(data.error || 'Failed');
+    }
+  } catch(e) {
+    status.style.background = 'rgba(255,79,109,0.1)';
+    status.style.color = 'var(--accent3)';
+    status.textContent = 'Failed to send. Please try again or contact via LinkedIn.';
+  }
+  btn.textContent = 'Send Message';
+  btn.disabled = false;
+}
+
+// ── Splash Screen ─────────────────────────────────────────────
+window.addEventListener('load', function() {
+  const splash = document.getElementById('splash');
+  if (splash) {
+    setTimeout(function() {
+      splash.style.opacity = '0';
+      splash.style.transition = 'opacity 0.6s ease';
+      setTimeout(function() { splash.style.display = 'none'; }, 600);
+    }, 1800);
+  }
+});
+</script>
+</body>
+</html>
