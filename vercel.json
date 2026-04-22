@@ -1,19 +1,10 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "api/*.js",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "static/**",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    { "src": "/api/scan", "dest": "/api/scan.js" },
-    { "src": "/api/report", "dest": "/api/report.js" },
-    { "src": "/api/health", "dest": "/api/health.js" },
-    { "src": "/(.*)", "dest": "/static/index.html" }
+  "rewrites": [
+    { "source": "/api/scan", "destination": "/api/scan.js" },
+    { "source": "/api/report", "destination": "/api/report.js" },
+    { "source": "/api/health", "destination": "/api/health.js" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap.js" },
+    { "source": "/(.*)", "destination": "/static/index.html" }
   ]
 }
