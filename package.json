@@ -4,6 +4,7 @@
   "description": "NetHawk - Web Vulnerability Scanner",
   "main": "index.js",
   "dependencies": {
+    "@vercel/speed-insights": "^2.0.0",
     "axios": "^1.6.0",
     "cheerio": "^1.0.0",
     "pdfkit": "^0.14.0",
